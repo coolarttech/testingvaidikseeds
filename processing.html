@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MunimJi ERP">
+<meta name="theme-color" content="#0F172A">
+<title>छंटाई और प्रोसेसिंग (Processing) — MunimJi by Cool Art®</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+    background-color: #f6f9f7;
+    color: #132A46;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .num-clean {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+  }
+
+  input, select, textarea {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+
+  @keyframes ledPulseAmber {
+    0%, 100% { opacity: 0.5; box-shadow: 0 0 4px rgba(245, 158, 11, 0.5); transform: scale(0.95); }
+    50% { opacity: 1; box-shadow: 0 0 10px rgba(245, 158, 11, 0.9); transform: scale(1.08); }
+  }
+  @keyframes ledGlowLightGreen {
+    0%, 100% { opacity: 0.75; box-shadow: 0 0 5px rgba(134, 239, 172, 0.65); }
+    50% { opacity: 1; box-shadow: 0 0 10px rgba(74, 222, 128, 0.85); }
+  }
+  @keyframes ledPulseRed {
+    0%, 100% { opacity: 0.45; box-shadow: 0 0 4px rgba(225, 29, 72, 0.45); }
+    50% { opacity: 1; box-shadow: 0 0 10px rgba(225, 29, 72, 0.85); }
+  }
+  .led-pending { background-color: #f59e0b; animation: ledPulseAmber 1.4s ease-in-out infinite; }
+  .led-synced { background-color: #86efac; animation: ledGlowLightGreen 2.4s ease-in-out infinite; }
+  .led-offline { background-color: #e11d48; animation: ledPulseRed 1.2s ease-in-out infinite; }
+
+  @keyframes clockColonPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+  .clock-colon { animation: clockColonPulse 1s ease-in-out infinite; }
+
+  @keyframes pulseFade {
+    0% { opacity: 0; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .splash-anim { animation: pulseFade 0.35s ease-out forwards; }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea {
+      position: fixed; left: 0; top: 0; width: 100%;
+      background: white; padding: 14px; box-shadow: none !important;
+    }
+    .no-print { display: none !important; }
+  }
+
+  
+    100% {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+
+  
+    100% {
+      transform: translate(-50%, -50%) rotate(-360deg);
+    }
+  }
+
+  
+  .left-hero-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 410px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    --orbit-box: 320px;
+    --orbit-r: 138px;
+    --photo-max-h: 265px;
+  }
+
+  @media (min-width: 640px) {
+    .left-hero-stage {
+      min-height: 500px;
+      --orbit-box: 450px;
+      --orbit-r: 196px;
+      --photo-max-h: 375px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .left-hero-stage {
+      min-height: 560px;
+      --orbit-box: min(550px, 55vh);
+      --orbit-r: calc(var(--orbit-box) * 0.44);
+      --photo-max-h: min(500px, 55vh);
+    }
+  }
+
+  @media (min-width: 1366px) and (-webkit-min-device-pixel-ratio: 1.5), (min-width: 1440px) {
+    .left-hero-stage {
+      min-height: 620px;
+      --orbit-box: min(620px, 62vh);
+      --orbit-r: calc(var(--orbit-box) * 0.445);
+      --photo-max-h: min(555px, 60vh);
+    }
+  }
+
+  
+
+  /* Apple-style compact pastel card: snug width (no extra empty side space) + crisp Hindi Devanagari font */
+  .pastel-mini-card {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: max-content;
+    min-width: 68px;
+    max-width: 104px;
+    border-radius: 0.85rem;
+    padding: 0.34rem 0.56rem;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 24px -6px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    line-height: 1.2;
+    white-space: nowrap;
+    transform: none !important;
+  }
+
+  @media (min-width: 1024px) {
+    .pastel-mini-card {
+      min-width: 88px;
+      max-width: 132px;
+      border-radius: 0.95rem;
+      padding: 0.46rem 0.78rem;
+    }
+  }
+
+  .hero-png-bottom-center {
+    position: relative;
+    z-index: 22;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    margin-top: auto;
+    margin-bottom: -1px;
+  }
+
+  .hero-png-bottom-center img {
+    max-height: var(--photo-max-h);
+    width: auto;
+    display: block;
+    vertical-align: bottom;
+    object-fit: contain;
+    object-position: bottom center;
+    filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.78));
+    user-select: none;
+    pointer-events: none;
+  }
+
+
+  50% { transform: translate(12px, -16px) rotate(8deg); }
+  }
+  50% { transform: translate(-14px, 14px) rotate(-7deg); }
+  }
+  25%  { transform: translate(18px, -14px) scale(1.03); opacity: 0.32; }
+    50%  { transform: translate(26px, 10px) scale(1); opacity: 0.12; }
+    75%  { transform: translate(-10px, -18px) scale(1.02); opacity: 0.28; }
+    100% { transform: translate(-18px, 12px) scale(1); opacity: 0.14; }
+  }
+  30%  { transform: translate(-20px, 14px) scale(1.03); opacity: 0.30; }
+    65%  { transform: translate(-14px, -16px) scale(1); opacity: 0.10; }
+    100% { transform: translate(18px, -12px) scale(1); opacity: 0.12; }
+  }
+  82%, 90% {
+      opacity: 0.95;
+      filter: drop-shadow(0 0 14px currentColor);
+    }
+  }
+  @media (min-width: 1024px) {
+    }
+  100% { transform: translate(-50%, -50%) rotate(-360deg); }
+  }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  50% { transform: scale(1.12) translate(-2%, -1.5%); opacity: 0.92; }
+    100% { transform: scale(1) translate(0%, 0%); opacity: 0.72; }
+  }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f6f9f7]" oncontextmenu="return false;" ondragstart="return false;">
+
+
+<!-- Startup Splash Screen (MunimJi Branded + ~1.5s Apple-style Loading Indicator) -->
+<div id="splashScreen" class="fixed inset-0 bg-white z-[100] flex flex-col items-center justify-center transition-opacity duration-300 no-print">
+  <div class="splash-anim flex flex-col items-center px-4 text-center">
+    <img src="logo.png" alt="MunimJi by Cool Art®" class="h-12 sm:h-14 md:h-15 w-auto object-contain mb-2" style="max-height: 60px;">
+    </div>
+  </div>
+  <div class="absolute bottom-8 flex items-center gap-2 text-xs text-slate-400">
+    <span>Developed by</span>
+    <b class="text-[#132A46] font-bold">Team CoolArt®</b>
+  </div>
+</div>
+
+<!-- Split-Screen PIN Lock Overlay -->
+<div id="pinLockScreen" class="fixed inset-0 z-[95] bg-[#0B0F17] text-white grid grid-cols-1 lg:grid-cols-12 overflow-y-auto no-scrollbar no-print">
+  <!-- Left Showcase: Mobile has small left logo + top-right Powered by MunimJi & clean bottom; Desktop has clean top, large bottom-aligned photo + scaled orbit cards, and footer with Developed by Team CoolArt -->
+  <div class="lg:col-span-7 flex flex-col justify-between p-4 sm:p-7 xl:p-9 border-b lg:border-b-0 lg:border-r border-slate-800/80 relative" style="background-image: linear-gradient(to right, rgba(148,163,184,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.06) 1px, transparent 1px); background-size: 28px 28px;">
+
+    <!-- Top Bar: Mobile shows small PNG logo on left + Powered by MunimJi on right; Desktop hides green pill & duplicate logo -->
+    <div class="flex items-center justify-between gap-2 relative z-30">
+<div class="lg:hidden"></div>
+      <div class="hidden lg:block"></div>
+
+      <!-- Mobile Top-Right Powered by MunimJi -->
+      <div class="flex lg:hidden items-center gap-1.5 text-[10px] text-slate-300">
+        <span>Powered by</span>
+        <span class="bg-white rounded-md px-1.5 py-0.5 inline-flex items-center">
+          <img src="logo.png" alt="MunimJi by Cool Art®" class="h-4 w-auto object-contain">
+        </span>
+      </div>
+    </div>
+
+    <!-- Hindi Initiative Headline & Custom Software Tagline in Top Empty Space -->
+    <div class="relative z-30 text-center max-w-xl mx-auto mt-2 lg:mt-1 mb-1 px-2">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-200 text-[10px] sm:text-xs font-semibold tracking-wide mb-1.5">
+        <span>🇮🇳</span>
+        <span>अब हिंदी में भी — सरल व स्मार्ट व्यापारिक ERP</span>
+      </div>
+      <p class="text-[11px] sm:text-xs lg:text-sm text-slate-300 font-medium leading-snug">
+        आपकी बात और आपके व्यापार को समझकर तैयार किया गया <span class="text-emerald-300 font-semibold">कस्टम सॉफ्टवेयर समाधान</span>
+      </p>
+    </div>
+
+    <!-- Center Stage: Circular Pastel Cards Behind Bottom-Aligned Photo -->
+    <div class="left-hero-stage my-1 flex-1 w-full">
+      <div class="hero-png-bottom-center">
+        <img src="krishankant.png" onerror="this.onerror=null;this.src='krishankant.jpg';" alt="Krishan Kant Bhardwaj">
+      </div>
+    </div>
+
+    <!-- Founder Reference Line Right Above the Thin Divider Line (Two-Line Clean Stack) -->
+    <div class="hidden lg:flex flex-col items-start justify-end relative z-30 pb-1.5 leading-snug">
+      <p class="text-xs font-semibold text-slate-100 tracking-wide">Krishan Kant Bhardwaj</p>
+      <p class="text-[11px] text-slate-400">Founder, <b class="text-emerald-400 font-semibold">CoolArt®</b> <span class="text-slate-400">(MunimJi Platform)</span></p>
+    </div>
+
+    <!-- Desktop Footer Only (Mobile keeps bottom clean during login) -->
+    <div class="hidden lg:flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 border-t border-slate-800/80 pt-3 relative z-30">
+      <div class="flex items-center gap-2">
+        <span>Powered by</span>
+        <span class="bg-white rounded-lg px-2 py-0.5 inline-flex items-center">
+          <img src="logo.png" alt="MunimJi by Cool Art®" class="h-5 w-auto object-contain">
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-300">
+        <a href="tel:+919458614610" class="num-clean inline-flex items-center gap-1.5 hover:text-emerald-400 transition">
+          <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          <span>+91 9458614610</span>
+        </a>
+        <span class="text-slate-300 font-medium">Developed by <span class="font-normal">Team</span> <b class="text-emerald-400 font-bold">CoolArt®</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right PIN Entry Panel -->
+  <div class="lg:col-span-5 flex flex-col justify-between items-center p-4 sm:p-7 bg-[#0B0F17] lg:min-h-0 overflow-hidden">
+    <!-- Desktop Frosted-Glass Minimal Clock Card (Idea #1: No Scenery Patch) -->
+    <div class="hidden lg:block w-full max-w-[330px] rounded-2xl bg-white/[0.05] backdrop-blur-md border border-white/15 px-5 py-3.5 text-center shadow-lg">
+      <p id="lockScreenDayLine" class="text-[11px] font-medium text-slate-300 tracking-wide">सोमवार, 23 नवंबर 2026</p>
+      <div class="num-clean text-3xl font-bold text-white tracking-tight leading-tight mt-1 flex items-baseline justify-center">
+        <span id="lockClockHour">12</span><span class="clock-colon mx-0.5 text-emerald-400">:</span><span id="lockClockMin">05</span><span id="lockClockSec" class="text-lg font-semibold text-slate-300 ml-1">00</span><span id="lockClockAmPm" class="text-xs font-semibold uppercase text-emerald-300 ml-1.5">AM</span>
+      </div>
+    </div>
+
+    <div class="w-full max-w-[300px] lg:max-w-xs my-auto space-y-3.5 py-2">
+      <div class="flex flex-col items-center text-center">
+        <!-- Slightly Enlarged Unboxed Vaidik Seeds Logo on Desktop PIN panel -->
+        <img src="Vaidik Seeds Logo.png" onerror="handleVaidikLogoError(this)" alt="वैदिक सीड्स लोगो" class="hidden lg:block h-24 w-24 object-contain mb-2.5">
+        <h1 class="text-lg lg:text-xl font-bold text-white tracking-tight">वैदिक सीड्स</h1>
+        <p class="text-[11px] lg:text-xs text-emerald-300/90 font-medium mt-0.5">स्वागत है • आपका व्यापारिक खाता</p>
+      </div>
+
+      <form id="pinUnlockForm" onsubmit="verifyPinUnlock(event)" class="space-y-2.5">
+        <div class="flex items-center justify-center gap-2">
+          <input type="password" id="unlockPinInput" inputmode="numeric" autocomplete="off" required placeholder="••••" class="num-clean w-32 bg-slate-900/95 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-center text-sm font-bold tracking-[0.28em] text-white outline-none transition">
+          <button type="submit" class="bg-[#1EA668] hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-xl text-xs shadow-sm transition shrink-0">
+            Unlock
+          </button>
+        </div>
+        <p id="pinUnlockError" class="hidden text-xs font-semibold text-rose-400 text-center">अमान्य कोड! कृपया पुनः प्रयास करें।</p>
+      </form>
+    </div>
+
+    <!-- Desktop Right Panel Footer: Phone Icon + Developed by Team CoolArt -->
+    <div class="hidden lg:flex w-full max-w-md pt-4 border-t border-slate-800/90 items-center justify-between gap-3 text-[11px] text-slate-400">
+      <a href="tel:+919458614610" class="num-clean inline-flex items-center gap-1.5 text-slate-300 hover:text-emerald-400 transition">
+        <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+        <span>+91 9458614610</span>
+      </a>
+      <span class="text-slate-300">Developed by <span class="font-normal">Team</span> <b class="text-white font-bold">CoolArt®</b></span>
+    </div>
+  </div>
+</div>
+
+<!-- Change / Set PIN Modal -->
+<div id="changePinModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[90] flex items-center justify-center p-3 sm:p-4 no-print">
+  <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="px-4 py-3 bg-[#132A46] text-white flex items-center justify-between">
+      <h3 class="text-sm font-bold">PIN बदलें / सेट करें (Change PIN)</h3>
+      <button type="button" onclick="closeChangePinModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-white text-xs">✕</button>
+    </div>
+    <form onsubmit="saveNewLockPin(event)" class="p-4 space-y-3 text-xs">
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">नया PIN (कम से कम 4 अंक) *</label>
+        <input type="password" id="newLockPinInput" inputmode="numeric" minlength="4" placeholder="नया PIN दर्ज करें" class="num-clean w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold tracking-widest">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">नया PIN दोबारा डालें *</label>
+        <input type="password" id="confirmLockPinInput" inputmode="numeric" minlength="4" placeholder="दोबारा वही PIN डालें" class="num-clean w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold tracking-widest">
+      </div>
+            <div class="pt-1 border-t border-slate-100">
+        <label class="block font-semibold text-slate-700 mb-1">ऑटो-लॉक समय (Idle Auto-Lock — मिनट में)</label>
+        <select id="autoLockMinutesSelect" class="num-clean w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white font-semibold text-[#132A46]">
+          <option value="1">1 मिनट (तेज़ सुरक्षा)</option>
+          <option value="2" selected>2 मिनट (डिफ़ॉल्ट)</option>
+          <option value="3">3 मिनट</option>
+          <option value="5">5 मिनट</option>
+          <option value="10">10 मिनट</option>
+          <option value="15">15 मिनट</option>
+          <option value="30">30 मिनट</option>
+          <option value="0">बंद रखें (Off)</option>
+        </select>
+        <p class="text-[11px] text-slate-500 mt-1">इतने समय तक कोई गतिविधि न होने पर लॉक स्क्रीन अपने आप खुल जाएगी।</p>
+      </div>
+      <p id="changePinMsg" class="text-xs font-semibold text-rose-600 hidden"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeChangePinModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 font-semibold text-slate-600">रद्द करें</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#1EA668] text-white font-semibold">PIN सेव करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Mobile Sidebar Backdrop -->
+<div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 bg-slate-950/50 backdrop-blur-[1px] z-40 lg:hidden no-print"></div>
+
+<!-- Main Workspace Shell -->
+<div class="flex-1 flex flex-col lg:flex-row min-w-0">
+
+  <!-- Permanently Fixed Left Dark Sidebar (Never Scrolls Up/Down) -->
+  <aside id="leftSidebar" class="fixed top-0 left-0 z-50 lg:z-40 h-screen w-64 bg-[#0F172A] text-slate-300 flex flex-col justify-between shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out border-r border-slate-800/80 no-print">
+
+    <!-- Scrollable Navigation & Controls -->
+    <div class="flex flex-col flex-1 overflow-y-auto no-scrollbar">
+      <!-- Top Brand Block Left + Vertical Separator + Status LED Right -->
+      <div class="px-3 pt-3.5 pb-3 border-b border-slate-800/90 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="Vaidik Seeds Logo.png" onerror="handleVaidikLogoError(this)" alt="वैदिक सीड्स" class="h-10 w-10 object-contain shrink-0">
+          <div class="flex flex-col items-center justify-center min-w-0 text-center">
+            <p class="text-sm font-bold text-white tracking-tight leading-tight truncate w-full text-center">वैदिक सीड्स</p>
+            <span class="inline-block text-[9.5px] font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/25 px-2 py-0.5 rounded-full mt-0.5 leading-tight truncate max-w-full">एग्री सीड ईआरपी</span>
+          </div>
+        </div>
+
+        <!-- Vertical Separator Line -->
+        <div class="h-9 w-px bg-slate-700/80 shrink-0"></div>
+
+        <!-- Status Light + Status Text -->
+        <div class="flex flex-col items-center justify-center gap-0.5 shrink-0 pr-0.5">
+          <span id="sidebarLedDot" title="Google Sheet Sync Status" class="w-3 h-3 rounded-full led-pending inline-block shrink-0"></span>
+          <span id="sidebarConnText" class="text-[10.5px] font-semibold text-amber-300 tracking-tight leading-none">कनेक्टिंग...</span>
+          <span id="syncStatusNote" class="sr-only"></span>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-xs shrink-0">✕</button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="px-3 py-1.5 space-y-3 text-[13px]">
+        <div>
+          <p class="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">मुख्य मेनू</p>
+          <div class="space-y-1">
+            <button onclick="if(window.location.pathname.endsWith(\'index.html\')){switchTab(\'dashboard\');toggleMobileSidebar(false);}else{window.location.href=\'index.html#dashboard\';}" id="tab-dashboard" class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-full bg-[#1E293B] text-white font-semibold transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span>डैशबोर्ड (Dashboard)</span>
+              </span>
+            </button>
+
+            <button onclick="if(window.location.pathname.endsWith(\'sales.html\')){switchTab(\'sales\');toggleMobileSidebar(false);}else{window.location.href=\'sales.html#sales\';}" id="tab-sales" class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-full text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>बिक्री बिल (Sales)</span>
+              </span>
+              <span class="text-slate-500 text-xs">›</span>
+            </button>
+
+            <button onclick="if(window.location.pathname.endsWith(\'purchase.html\')){switchTab(\'purchase\');toggleMobileSidebar(false);}else{window.location.href=\'purchase.html#purchase\';}" id="tab-purchase" class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-full text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                <span>खरीद बिल (Purchase)</span>
+              </span>
+              <span class="text-slate-500 text-xs">›</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">खाता व लेजर</p>
+          <div class="space-y-1">
+            <button onclick="openVoucherPreset('RECEIPT'); toggleMobileSidebar(false);" id="tab-vouchers-in" class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-full text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>पैसा जमा (Payment In)</span>
+              </span>
+              <span class="text-slate-500 text-xs">›</span>
+            </button>
+
+            <button onclick="openVoucherPreset('PAYMENT'); toggleMobileSidebar(false);" id="tab-vouchers" class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-full text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>पैसा भुगतान (Payment Out)</span>
+              </span>
+              <span class="text-slate-500 text-xs">›</span>
+            </button>
+
+            <button onclick="if(window.location.pathname.endsWith(\'parties.html\')){switchTab(\'parties\');toggleMobileSidebar(false);}else{window.location.href=\'parties.html#parties\';}" id="tab-parties" class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-full text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>पार्टी लेजर (Parties)</span>
+              </span>
+              <span class="text-slate-500 text-xs">›</span>
+            </button>
+
+            <button onclick="if(window.location.pathname.endsWith(\'masters.html\')){switchTab(\'masters\');toggleMobileSidebar(false);}else{window.location.href=\'masters.html#masters\';}" id="tab-masters" class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-full text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                <span>उत्पाद जोड़ें (Items)</span>
+              </span>
+              <span class="text-slate-500 text-xs">›</span>
+            </button>
+
+            <button onclick="if(window.location.pathname.endsWith(\'expenses.html\')){switchTab(\'expenses\');toggleMobileSidebar(false);}else{window.location.href=\'expenses.html#expenses\';}" id="tab-expenses" class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-full text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+                <span>सभी खर्चे (Expenses)</span>
+              </span>
+              <span class="text-slate-500 text-xs">›</span>
+            </button>
+
+            <button onclick="if(window.location.pathname.endsWith(\'staff.html\')){switchTab(\'staff\');toggleMobileSidebar(false);}else{window.location.href=\'staff.html#staff\';}" id="tab-staff" class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-full text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <span>स्टाफ (Staff)</span>
+              </span>
+              <span class="text-slate-500 text-xs">›</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="owner-only">
+          <p class="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">एडमिन</p>
+          <button onclick="if(window.location.pathname.endsWith(\'processing.html\')){switchTab(\'processing\');toggleMobileSidebar(false);}else{window.location.href=\'processing.html#processing\';}" id="tab-processing" class="nav-tab owner-only w-full flex items-center justify-between px-3.5 py-2 rounded-full text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              <span>छंटाई और प्रोसेसिंग</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Collapsible Dropdown Menu for All Settings & Reports -->
+        <div class="pt-2 border-t border-slate-800/90 px-1">
+          <button type="button" onclick="toggleSidebarSettingsDropdown()" id="sidebarSettingsDropdownBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-700/80 text-xs font-semibold px-3 py-2.5 rounded-xl flex items-center justify-between transition">
+            <span class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>सेटिंग्स (Settings)</span>
+            </span>
+            <span id="sidebarSettingsChevron" class="text-slate-400 text-xs transition-transform">▾</span>
+          </button>
+
+          <div id="sidebarSettingsDropdownMenu" class="hidden mt-1.5 bg-slate-900/95 border border-slate-800 rounded-xl p-2 space-y-2 shadow-inner">
+            <div class="bg-slate-950/70 border border-slate-800/90 rounded-lg p-2 space-y-1.5">
+              <div class="flex items-center justify-between px-0.5">
+                <span class="text-[10px] font-semibold text-slate-300">इनवॉइस थीम</span>
+                <button type="button" onclick="previewSampleInvoiceTheme()" class="text-[10px] font-semibold text-emerald-400 hover:underline">प्रीव्यू</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1 text-[10px]">
+                <button type="button" id="sbTheme-clean" onclick="selectInvoiceThemeFromSidebar('clean')" class="py-1 px-1 rounded font-semibold bg-white text-[#132A46] border border-slate-300 truncate">क्लीन पेपर</button>
+                <button type="button" id="sbTheme-navy" onclick="selectInvoiceThemeFromSidebar('navy')" class="py-1 px-1 rounded font-medium bg-slate-800 text-slate-300 border border-slate-700 truncate">नेवी प्रो</button>
+                <button type="button" id="sbTheme-emerald" onclick="selectInvoiceThemeFromSidebar('emerald')" class="py-1 px-1 rounded font-medium bg-slate-800 text-slate-300 border border-slate-700 truncate">एमरल्ड</button>
+              </div>
+            </div>
+
+            <button type="button" onclick="openChangePinModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium px-2.5 py-2 rounded-lg flex items-center justify-between transition">
+              <span>🔑 PIN व ऑटो-लॉक समय</span>
+              <span class="text-slate-400">›</span>
+            </button>
+
+            <button type="button" onclick="openSignatureSettingsModal()" class="w-full bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold px-2.5 py-2 rounded-lg flex items-center justify-between transition">
+              <span>✍️ हस्ताक्षर अपलोड (Signature)</span>
+              <span class="text-slate-400">›</span>
+            </button>
+
+            <button onclick="openUpiSettingsModal()" class="w-full bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium px-2.5 py-2 rounded-lg flex items-center justify-between transition">
+              <span class="flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                <span>UPI / QR सेटअप</span>
+              </span>
+              <span class="text-slate-400">›</span>
+            </button>
+
+            <button onclick="exportAllCSV()" class="w-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold px-2.5 py-2 rounded-lg flex items-center justify-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Excel / CSV डाउनलोड</span>
+            </button>
+
+            <div class="pt-2 border-t border-slate-800/90 space-y-1.5">
+              <div class="flex items-center justify-between px-0.5">
+                <span class="text-[10px] font-semibold text-amber-300 tracking-wide">त्वरित शॉर्टकट्स</span>
+                <button type="button" onclick="openShortcutHelp()" class="text-[10px] text-slate-400 hover:text-white underline">Alt+H</button>
+              </div>
+              <div class="flex flex-wrap gap-1 text-[10px] text-slate-300">
+                <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800">Alt+S बिल</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800">Alt+P खरीद</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800">Alt+V वाउचर</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800">Ctrl+↵ सेव</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legal, License & FAQ Category at the End of Sidebar Menu List -->
+        <div class="pt-2 border-t border-slate-800/90 space-y-1 px-1 pb-2">
+          <p class="px-2 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">सहायता व नियम</p>
+
+          <button onclick="openLegalModal('faq'); toggleMobileSidebar(false);" class="w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-[12px] text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+            <span class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>FAQ (सहायता)</span>
+            </span>
+            <span class="text-slate-500 text-xs">›</span>
+          </button>
+
+          <button onclick="openLegalModal('terms'); toggleMobileSidebar(false);" class="w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-[12px] text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+            <span class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>Terms & Conditions</span>
+            </span>
+            <span class="text-slate-500 text-xs">›</span>
+          </button>
+
+          <button onclick="openLegalModal('license'); toggleMobileSidebar(false);" class="w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-[12px] text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium transition">
+            <span class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span>License Agreement</span>
+            </span>
+            <span class="text-slate-500 text-xs">›</span>
+          </button>
+
+          <a href="tel:+919458614610" class="num-clean w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-[11px] text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 font-semibold transition">
+            <span class="flex items-center gap-2 truncate">
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+              <span class="truncate">Helpline: +91 9458614610</span>
+            </span>
+            <span class="text-emerald-400 text-[10px] shrink-0">Call</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Permanent Golden Software Plan Card Above Live Clock -->
+    <div class="px-2.5 pt-2 pb-1.5 border-t border-amber-500/30 bg-slate-950/70">
+      <div id="sidebarPlanCard" class="rounded-2xl p-3 space-y-2 border border-amber-300/70 shadow-sm" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.14) 55%, rgba(120, 53, 15, 0.25) 100%);">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-200">सॉफ्टवेयर प्लान विवरण</span>
+          <span id="planStatusPill" class="num-clean text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/40">सक्रिय (1 वर्ष)</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-2">
+          <p id="planNameDisplay" class="text-xs font-bold text-amber-100 truncate">1-Year Commercial Plan</p>
+          <span id="planDaysLeftDisplay" class="num-clean text-xs font-extrabold text-amber-300 shrink-0">364 दिन बाकी</span>
+        </div>
+        <div class="w-full h-1.5 bg-amber-950/80 rounded-full overflow-hidden border border-amber-400/20">
+          <div id="planProgressBar" class="h-full bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-400 transition-all duration-500" style="width: 100%;"></div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-amber-100/90 num-clean">
+          <span id="planStartDisplay">शुरू: 21 Nov 2026</span>
+          <span id="planEndDisplay">समाप्त: 21 Nov 2027</span>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-amber-200/80 num-clean pt-1 border-t border-amber-400/20">
+          <span id="planElapsedDisplay">चला: 1 दिन</span>
+          <span id="versionBadgeDisplay">v52 • 52 वर्जन</span>
+        </div>
+        <div id="lastUpdatedOnDisplay" class="text-[9.5px] text-amber-100/75 num-clean truncate">
+          Last Updated On: 27 Nov 2026 (v52)
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom of Dark Sidebar: iPhone-Style Live Clock & Hindi Calendar -->
+    <div class="p-2.5 border-t border-slate-800/90 bg-slate-950/60">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl px-3 py-2.5 text-center">
+        <div class="num-clean text-xl font-semibold text-white tracking-tight leading-none flex items-baseline justify-center">
+          <span id="clockHour">10</span><span class="clock-colon mx-0.5 text-emerald-400">:</span><span id="clockMin">15</span>
+          <span id="clockSec" class="text-xs font-medium text-emerald-400 ml-1">00</span>
+          <span id="clockAmPm" class="text-[10px] font-semibold uppercase text-slate-400 ml-1">PM</span>
+        </div>
+        <div id="clockDateLine" class="text-[11px] font-medium text-slate-400 mt-1 tracking-tight">गुरुवार, 19 नवंबर 2026</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Main Content + Aligned Footer Column (Offset for Fixed Sidebar) -->
+  <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
+
+    <!-- Permanently Fixed Top Header (Always Locked at Top, Aligned With Fixed Sidebar) -->
+    <header id="mainHeader" class="fixed top-0 left-0 lg:left-64 right-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.03)] no-print">
+      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" aria-label="Menu" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#132A46] transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 id="headerPageTitle" class="text-xs sm:text-base font-semibold text-[#132A46] tracking-tight truncate">डैशबोर्ड (Overview)</h1>
+            <p class="hidden sm:block text-[11px] text-slate-400 truncate">M/S VAIDIC SEEDS • GSTIN: 09AOOPA6667H1Z3 • Aligarh, UP</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button type="button" id="topResetCacheSyncBtn" onclick="resetLocalCacheAndPullSheet()" title="पुराना कैश/लोकल डेटा रीसेट करके Google Sheet से ताज़ा डेटा लाएं" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 font-bold text-[10.5px] sm:text-xs shadow-2xs transition cursor-pointer whitespace-nowrap">
+            <svg id="topResetCacheIcon" class="w-3.5 h-3.5 text-amber-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span id="topResetCacheLabel">डेटा रीफ़्रेश / कैश रीसेट</span>
+          </button>
+          <span class="hidden md:inline-block text-[9px] font-semibold text-[#1EA668] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full whitespace-nowrap">Agri ERP</span>
+          <img src="logo.png" alt="MunimJi by Cool Art®" class="h-7 sm:h-10 md:h-11 w-auto object-contain">
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace (Padded for Fixed Header & Fixed Footer) -->
+    
+    <main class="max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-16 sm:pt-24 pb-14 sm:pb-20 flex-1 no-print">
+<section id="view-processing" class=" space-y-5">
+        <!-- Red Stock Guard Headline Banner -->
+        <div id="prcStockGuardBanner" class="bg-rose-50 border-2 border-rose-500 text-rose-800 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
+          <div class="flex items-start sm:items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0">!</span>
+            <div>
+              <p class="text-xs sm:text-sm font-bold text-rose-800">⚠️ चेतावनी: जब तक गोदाम में कच्चा स्टॉक उपलब्ध नहीं होगा, प्रोसेसिंग एंट्री आगे नहीं बढ़ेगी!</p>
+              <p id="prcAvailableRawInfo" class="num-clean text-[11px] font-semibold text-rose-700 mt-0.5">मौजूदा उपलब्ध कच्चा स्टॉक: 0 Kg (0.00 क्विंटल)</p>
+            </div>
+          </div>
+          <button type="button" onclick="switchTab('purchase')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0">+ पहले खरीद बिल लाएं</button>
+        </div>
+
+        <!-- Visual Flow + Vector Icons & Percentages Bar -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#132A46]">छंटाई और प्रोसेसिंग (Seed Processing & Lot Yield)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">कच्चा माल → अंडरसाइज + रिजेक्शन + श्रिंकेज → <b>पक्का बीज स्वतः गणना व % मिलान</b></p>
+            </div>
+            <span id="prcFeedback" class="text-xs font-semibold text-[#1EA668]"></span>
+          </div>
+
+          <!-- 5 Vector Icon + Percentage Breakdown Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-amber-900">कच्चा डाला</span>
+                <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              </div>
+              <p id="prcLiveRawKg" class="num-clean text-sm font-bold text-[#132A46] mt-1">0 Kg</p>
+              <span class="num-clean text-[11px] font-semibold text-amber-800">100.0%</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-sky-900">अंडरसाइज</span>
+                <svg class="w-4 h-4 text-sky-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+              </div>
+              <p id="prcLiveUnderKg" class="num-clean text-sm font-bold text-sky-900 mt-1">0 Kg</p>
+              <span id="prcLiveUnderPct" class="num-clean text-[11px] font-semibold text-sky-700">0.0%</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-rose-900">रिजेक्शन</span>
+                <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+              </div>
+              <p id="prcLiveRejKg" class="num-clean text-sm font-bold text-rose-700 mt-1">0 Kg</p>
+              <span id="prcLiveRejPct" class="num-clean text-[11px] font-semibold text-rose-600">0.0%</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-orange-50/70 border border-orange-200">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-orange-900">श्रिंकेज</span>
+                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+              </div>
+              <p id="prcLiveShrinkKg" class="num-clean text-sm font-bold text-orange-800 mt-1">0 Kg</p>
+              <span id="prcLiveShrinkPct" class="num-clean text-[11px] font-semibold text-orange-700">0.0%</span>
+            </div>
+
+            <div class="col-span-2 sm:col-span-1 p-3 rounded-xl bg-emerald-50 border border-emerald-300">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-emerald-900">पक्का बीज (Auto)</span>
+                <svg class="w-4 h-4 text-[#1EA668]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <p id="prcLiveGoodKg" class="num-clean text-sm font-bold text-[#1EA668] mt-1">0 Kg</p>
+              <span id="prcLiveGoodPct" class="num-clean text-[11px] font-bold text-emerald-800">0.0%</span>
+            </div>
+          </div>
+
+          <form id="processingForm" onsubmit="saveProcessingBatch(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3.5 pt-2">
+            <div>
+              <label class="block text-xs font-semibold mb-1">लॉट नंबर *</label>
+              <input type="text" id="prcLot" placeholder="उदा. LOT-26-01" required class="num-clean w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">तारीख *</label>
+              <input type="date" id="prcDate" required class="num-clean w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">कच्चा माल डाला (Kg) *</label>
+              <input type="number" step="0.01" id="prcRawKg" value="0" min="0" oninput="updateProcessingLiveCalc()" required class="num-clean w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">अंडरसाइज (Kg)</label>
+              <input type="number" step="0.01" id="prcUnderKg" value="0" min="0" oninput="updateProcessingLiveCalc()" class="num-clean w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">रिजेक्शन / श्रिंकेज (Kg)</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input type="number" step="0.01" id="prcRejKg" value="0" min="0" oninput="updateProcessingLiveCalc()" placeholder="Rej" title="रिजेक्शन (Kg)" class="num-clean w-full border border-slate-300 rounded-xl px-2 py-2 text-xs">
+                <input type="number" step="0.01" id="prcShrinkKg" value="0" min="0" oninput="updateProcessingLiveCalc()" placeholder="Loss" title="श्रिंकेज लॉस (Kg)" class="num-clean w-full border border-slate-300 rounded-xl px-2 py-2 text-xs">
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 md:col-span-5 flex flex-wrap items-center justify-between gap-2 pt-2">
+              <p id="prcErrorInline" class="text-xs font-semibold text-rose-600"></p>
+              <button type="submit" class="bg-[#1EA668] hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition">लॉट प्रोसेसिंग सेव करें</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Lot Completion Reports + Single / Multi / Weekly Print Controls -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base text-[#132A46]">लॉट पूर्णता रिपोर्ट व प्रिंट (Lot Completion Reports)</h3>
+              <p class="text-xs text-slate-500">तारीख़ अनुसार रिकॉर्ड — सिंगल लॉट, चुने हुए लॉट्स या पूरे हफ़्ते की रिपोर्ट प्रिंट करें</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button type="button" onclick="setLotReportScope('today')" id="lscope-today" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200">आज</button>
+              <button type="button" onclick="setLotReportScope('week')" id="lscope-week" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200">हफ़्ता</button>
+              <button type="button" onclick="setLotReportScope('month')" id="lscope-month" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200">महीना</button>
+              <button type="button" onclick="setLotReportScope('all')" id="lscope-all" class="px-2.5 py-1 rounded-lg font-semibold bg-[#132A46] text-white">सभी लॉट</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="printSelectedLots()" class="bg-[#132A46] hover:bg-slate-800 text-white font-semibold px-3.5 py-1.5 rounded-lg">☑ चुने हुए लॉट्स प्रिंट करें</button>
+              <button type="button" onclick="printWeeklyLots()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-1.5 rounded-lg">📅 इस हफ़्ते की लॉट रिपोर्ट प्रिंट करें</button>
+            </div>
+            <p id="lotPlainSummaryText" class="text-slate-700 font-medium"></p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-3 py-2.5 w-8">चुनें</th>
+                  <th class="px-3 py-2.5">लॉट / तारीख़</th>
+                  <th class="px-3 py-2.5 text-right">कच्चा डाला</th>
+                  <th class="px-3 py-2.5 text-right">अंडरसाइज (%)</th>
+                  <th class="px-3 py-2.5 text-right">रिजेक्शन (%)</th>
+                  <th class="px-3 py-2.5 text-right">श्रिंकेज (%)</th>
+                  <th class="px-3 py-2.5 text-right">पक्का बीज (%)</th>
+                  <th class="px-3 py-2.5 text-center">प्रिंट</th>
+                </tr>
+              </thead>
+              <tbody id="processingTableBody" class="divide-y divide-slate-100">
+                <tr><td colspan="8" class="p-6 text-center text-slate-400">अभी कोई प्रोसेसिंग लॉट दर्ज नहीं है</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+<section id="view-purchase" class="idden space-y-6">
+        <!-- Top Info & Rules Card for Purchase Bill -->
+        <div class="bg-white rounded-2xl border border-sky-200/90 shadow-xs p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-sky-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              </span>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#132A46]">खरीद बिल (Purchase Bill) — नियम व मार्गदर्शन</h2>
+                <p class="text-xs text-slate-500 mt-0.5">किसान / सप्लायर से फसल खरीद, कट्टे + अतिरिक्त वजन, कद्दा कटौती व दिन/महीना/साल रिपोर्ट</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold text-sky-800 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">खरीद कार्यक्षेत्र</span>
+          </div>
+          <ul class="space-y-1 text-[11px] text-slate-600">
+            <li>• <b>कट्टे/बैग + अतिरिक्त वजन</b> से कुल भर्ती वजन (Kg व क्विंटल) स्वतः जुड़ता है और कस्टम <b>कद्दा कटौती (%)</b> के बाद भुगतान योग्य वजन निकलता है।</li>
+            <li>• लेबर व ट्रांसपोर्ट कटौती घटाकर शुद्ध देय राशि बनती है, और कच्चे गोदाम का स्टॉक स्वतः जुड़ता है।</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-[#132A46]">नया खरीद बिल दर्ज करें</h3>
+              <p class="text-xs text-slate-500 mt-0.5">किसान/पार्टी, लॉट, कट्टे/वजन व कटौती विवरण भरें</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="purCustomNoInput" placeholder="पर्ची रेफ़रेंस नंबर (वैकल्पिक)" class="num-clean w-40 border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white">
+              <span id="purBillNoDisplay" class="num-clean px-3 py-1 bg-sky-50 text-sky-700 border border-sky-200 font-semibold rounded-lg text-xs">PUR-1001</span>
+            </div>
+          </div>
+
+          <form id="purchaseForm" onsubmit="savePurchaseBill(event)" class="mt-5 space-y-5">
+            <input type="hidden" id="editPurTxId" value="">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div class="md:col-span-2 relative">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">किसान / पार्टी चुनें *</label>
+                <input type="hidden" id="purPartyId">
+                <div class="relative">
+                  <input type="text" id="purPartySearch" autocomplete="off"
+                    onfocus="openPartyDropdown('pur')"
+                    oninput="filterPartyDropdown('pur')"
+                    placeholder="🔍 किसान / सप्लायर का नाम या गांव लिखें..."
+                    class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-sky-500 outline-none pr-8">
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none">▾</span>
+                </div>
+                <div id="purPartyDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto z-30 divide-y divide-slate-100"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">दिनांक (Date) *</label>
+                <input type="date" id="purDate" required class="num-clean w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">लॉट नंबर (Lot No.)</label>
+                <input type="text" id="purLotNo" placeholder="उदा. LOT-26-01" class="num-clean w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-sky-50/40">
+              </div>
+            </div>
+
+            <div id="purPartyBanner" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 border-y-2 border-slate-300 py-3 bg-slate-50/50 px-3 rounded-lg">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">धर्मकांटा पर्ची नं.</label>
+                <input type="text" id="purKantaSlip" placeholder="उदा. KS-101" class="num-clean w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">गाड़ी / ट्रैक्टर नंबर</label>
+                <input type="text" id="purVehicle" placeholder="उदा. UP81-5521" class="num-clean w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              </div>
+            </div>
+
+            <div class="bg-sky-50/35 p-3.5 rounded-xl border border-sky-200/80 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-sky-200/70">
+                <span class="text-xs font-bold text-[#132A46]">खरीद फसल / आइटम विवरण (इनवॉइस लाइनें — भर्ती बैग साइज, गोदाम बोरी, कुल कट्टे, अतिरिक्त वजन व खरीद भाव)</span>
+              </div>
+              <div id="purMultiLinesContainer" class="space-y-2.5"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-[11px] text-slate-500">दूसरी या अगली खरीद लाइन नीचे जोड़ें (हर लाइन का अपना सब-टोटल जुड़ेगा):</span>
+                <button type="button" onclick="addPurchaseLineRow()" class="px-3.5 py-1.5 rounded-lg bg-[#132A46] hover:bg-slate-800 text-white text-xs font-bold shadow-2xs transition">+ दूसरी खरीद लाइन जोड़ें</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 hidden">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">1. फसल का नाम चुनें (Crop) *</label>
+                <select id="purCropSelect" onchange="onPurCropChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white font-semibold"></select>
+                <select id="purItemId" class="hidden"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">2. वैरायटी चुनें (Variety) *</label>
+                <select id="purVarietySelect" onchange="onPurVarietyChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">3. वर्ग चुनें (Class / Varg)</label>
+                <select id="purClassSelect" onchange="onPurClassChange()" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2.5 text-sm font-semibold text-[#132A46]">
+                  <option value="">-- पहले वैरायटी चुनें --</option>
+                </select>
+                <input type="hidden" id="purClassDisplay" value="">
+              </div>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-lg border-2 border-slate-300 space-y-3">
+              <div class="bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-700 font-bold">कुल भर्ती वजन (बैग × साइज + अतिरिक्त वजन):</span>
+                <span id="purAutoGrossWeightShow" class="num-clean text-sm font-extrabold text-[#132A46]">0 Kg (0.00 क्विंटल)</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
+                <div>
+                  <label class="block text-xs font-bold text-amber-900 mb-1">कद्दा कटौती (%)</label>
+                  <input type="number" step="0.01" id="purKaddaPct" value="1" min="0" oninput="calcPurchaseTotal()" class="num-clean w-full border border-amber-400 rounded-lg px-3 py-2 text-sm font-bold bg-white">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">कटौती: लेबर चार्ज (₹)</label>
+                  <input type="number" id="purLaborDed" value="0" min="0" oninput="calcPurchaseTotal()" class="num-clean w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">कटौती: ट्रांसपोर्ट / भाड़ा (₹)</label>
+                  <input type="number" id="purTransDed" value="0" min="0" oninput="calcPurchaseTotal()" class="num-clean w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                </div>
+              </div>
+            </div>
+
+            <div class="hidden">
+              <select id="purBagSize"><option value="50" selected>50</option></select>
+              <input type="number" id="purBags" value="0">
+              <input type="number" step="0.01" id="purExtraKg" value="0">
+              <input type="number" step="0.01" id="purRateQtl" value="0">
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 items-center">
+              <div>
+                <span id="purKaddaLabel" class="text-xs text-slate-500">कद्दा कटौती</span>
+                <p id="purKaddaShow" class="num-clean text-sm font-semibold text-amber-700 mt-0.5">0 Kg</p>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500">पेमेंट योग्य वजन</span>
+                <p id="purNetKgShow" class="num-clean text-sm font-semibold text-[#132A46] mt-0.5">0 Kg</p>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500">शुद्ध खरीद बिल</span>
+                <p id="purNetAmtShow" class="num-clean text-base font-semibold text-sky-700 mt-0.5">₹0</p>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500">पिछला खाता शेष</span>
+                <p id="purPrevBalShow" class="num-clean text-sm font-semibold text-slate-700 mt-0.5">₹0</p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">अभी भुगतान (₹)</label>
+                <input type="number" id="purPaidNow" value="0" min="0" oninput="calcPurchaseTotal()" class="num-clean w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white">
+              </div>
+              <div>
+                <span class="text-xs text-slate-500">नया खाता शेष</span>
+                <p id="purFinalLedgerShow" class="num-clean text-sm font-semibold text-[#1EA668] mt-0.5">₹0</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-3">
+              <button type="button" onclick="resetPurchaseForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">फ़ॉर्म साफ़ करें</button>
+              <button type="submit" class="bg-[#132A46] hover:bg-slate-800 text-white font-semibold px-6 py-2.5 rounded-xl shadow-xs transition text-sm">खरीद बिल सेव करें व इनवॉइस देखें</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Purchase Entries List with Day / Month / Year / All Filters + Report Print -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-[#132A46]">खरीद बिल एंट्रियाँ — दिन / महीना / साल रिपोर्ट</h3>
+              <p class="text-xs text-slate-500 mt-0.5">अवधि के अनुसार खरीद बिल देखें और प्रिंट/PDF रिपोर्ट निकालें</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button type="button" onclick="setPurchasePeriodFilter('day')" id="pfbtn-day" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200">दिन (Day)</button>
+              <button type="button" onclick="setPurchasePeriodFilter('month')" id="pfbtn-month" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200">महीना (Month)</button>
+              <button type="button" onclick="setPurchasePeriodFilter('year')" id="pfbtn-year" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200">साल (Year)</button>
+              <button type="button" onclick="setPurchasePeriodFilter('all')" id="pfbtn-all" class="px-2.5 py-1 rounded-lg font-semibold bg-[#132A46] text-white">सभी (All)</button>
+              <button type="button" onclick="printPurchasePeriodReport()" class="bg-[#132A46] hover:bg-slate-800 text-white font-bold px-3 py-1 rounded-lg">📊 खरीद रिपोर्ट प्रिंट करें</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
+            <span id="purchasePeriodSummaryText" class="num-clean font-semibold text-[#132A46]">कुल खरीद: ₹0 • शुद्ध वजन: 0 Kg</span>
+            <span id="purchasePeriodCountBadge" class="num-clean text-slate-600 font-medium">0 बिल</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-3.5 py-2.5">दिनांक</th>
+                  <th class="px-3.5 py-2.5">बिल नं.</th>
+                  <th class="px-3.5 py-2.5">किसान / पार्टी</th>
+                  <th class="px-3.5 py-2.5">फसल / विवरण</th>
+                  <th class="px-3.5 py-2.5 text-right">राशि</th>
+                  <th class="px-3.5 py-2.5 text-center">एक्शन</th>
+                </tr>
+              </thead>
+              <tbody id="purchaseHistoryTableBody" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="p-6 text-center text-slate-400">अभी कोई खरीद बिल दर्ज नहीं है</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+<section id="view-dashboard" class="lex flex-col space-y-4 sm:space-y-5 hidden">
+
+        <!-- 4 Compact Action Cards: + पार्टी जोड़ें, + बिक्री बिल, + खरीद बिल, Dark लॉक कार्ड -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+          <button type="button" onclick="switchTab('parties'); setTimeout(() => { document.getElementById('newPartyName')?.focus(); }, 120);" class="bg-blue-600 hover:bg-blue-700 text-white border border-blue-700 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-xs flex items-center justify-between gap-2 text-left transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+              </span>
+              <div class="min-w-0">
+                <span class="font-bold text-xs sm:text-sm block truncate">+ पार्टी जोड़ें</span>
+                <span class="text-[10px] text-blue-100 block truncate">कुल पार्टियाँ</span>
+              </div>
+            </div>
+            <span id="dashCountParties" class="num-clean text-xl sm:text-2xl font-extrabold text-white tracking-tight shrink-0">0</span>
+          </button>
+
+          <button type="button" onclick="switchTab('sales'); setTimeout(() => { document.getElementById('salePartySearch')?.focus(); }, 120);" class="bg-[#1EA668] hover:bg-emerald-700 text-white border border-emerald-700 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-xs flex items-center justify-between gap-2 text-left transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </span>
+              <div class="min-w-0">
+                <span class="font-bold text-xs sm:text-sm block truncate">+ बिक्री बिल</span>
+                <span class="text-[10px] text-emerald-100 block truncate">कुल बिक्री बिल</span>
+              </div>
+            </div>
+            <span id="dashCountSales" class="num-clean text-xl sm:text-2xl font-extrabold text-white tracking-tight shrink-0">0</span>
+          </button>
+
+          <button type="button" onclick="switchTab('purchase'); setTimeout(() => { document.getElementById('purPartySearch')?.focus(); }, 120);" class="bg-amber-500 hover:bg-amber-600 text-slate-950 border border-amber-600 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-xs flex items-center justify-between gap-2 text-left transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-slate-950/10 text-slate-950 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              </span>
+              <div class="min-w-0">
+                <span class="font-bold text-xs sm:text-sm block truncate">+ खरीद बिल</span>
+                <span class="text-[10px] text-slate-900/80 font-medium block truncate">कुल खरीद बिल</span>
+              </div>
+            </div>
+            <span id="dashCountPurchases" class="num-clean text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight shrink-0">0</span>
+          </button>
+
+          <button type="button" onclick="lockPortalNow()" class="bg-[#0F172A] hover:bg-slate-800 text-white border border-slate-700 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-xs flex items-center justify-between gap-2 text-left transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-white/10 text-amber-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </span>
+              <div class="min-w-0">
+                <span class="font-bold text-xs sm:text-sm text-white block truncate">लॉक (Lock)</span>
+                <span class="text-[10px] text-slate-300 block truncate">सेशन / स्क्रीन लॉक</span>
+              </div>
+            </div>
+            <span class="text-slate-400 text-xs shrink-0">›</span>
+          </button>
+        </div>
+
+        <!-- Quick Action Row: पैसा जमा, पैसा भुगतान, कंपनी खर्चा दर्ज करें, स्टाफ (0 स्टाफ) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+          <button onclick="openVoucherPreset('RECEIPT')" class="bg-white hover:bg-emerald-50/70 border border-emerald-300 hover:border-[#1EA668] p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-xs flex items-center gap-2.5 sm:gap-3 text-left transition">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-[#1EA668] border border-emerald-200 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm text-[#132A46] truncate">पैसा जमा</div>
+              <div class="text-[10px] sm:text-[11px] text-[#1EA668] font-medium truncate mt-0.5">Payment In (जमा रसीद)</div>
+            </div>
+          </button>
+
+          <button onclick="openVoucherPreset('PAYMENT')" class="bg-white hover:bg-orange-50/70 border border-orange-300 hover:border-orange-500 p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-xs flex items-center gap-2.5 sm:gap-3 text-left transition">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm text-[#132A46] truncate">पैसा भुगतान</div>
+              <div class="text-[10px] sm:text-[11px] text-orange-700 font-medium truncate mt-0.5">Payment Out (भुगतान/एडवांस)</div>
+            </div>
+          </button>
+
+          <button onclick="switchTab('expenses')" class="bg-white hover:bg-rose-50/60 border border-rose-300 hover:border-rose-500 p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-xs flex items-center gap-2.5 sm:gap-3 text-left transition">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm text-[#132A46] truncate">सभी खर्चे (Expenses)</div>
+              <div class="text-[10px] sm:text-[11px] text-rose-600 font-medium truncate mt-0.5">कंपनी का अलग खर्च</div>
+            </div>
+          </button>
+
+          <button onclick="switchTab('staff')" class="bg-teal-600 hover:bg-teal-700 text-white border border-teal-700 p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-xs flex items-center justify-between gap-2 text-left transition">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm text-white truncate">स्टाफ</div>
+                <div id="dashStaffCountSub" class="num-clean text-[10px] sm:text-[11px] text-teal-100 font-semibold truncate mt-0.5">कुल स्टाफ</div>
+              </div>
+            </div>
+            <span id="dashCountStaffBig" class="num-clean text-xl sm:text-2xl font-extrabold text-white tracking-tight shrink-0">0</span>
+          </button>
+        </div>
+
+        <!-- 4 KPI Cards with 4-Sided Borders (No Side Stripe, "हलचल" Removed) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+          <div class="bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-[11px] font-semibold text-slate-500">कुल बिक्री (Total Sales)</p>
+            <p id="kpiSales" class="num-clean text-lg sm:text-xl font-bold text-[#132A46] mt-1">₹0</p>
+            <p id="kpiSalesSub" class="text-[10px] text-[#1EA668] font-medium mt-1 truncate">बीज: ₹0 • मंडी: ₹0</p>
+          </div>
+
+          <div class="bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-[11px] font-semibold text-slate-500">कुल खरीद (Total Purchase)</p>
+            <p id="kpiPurchase" class="num-clean text-lg sm:text-xl font-bold text-[#132A46] mt-1">₹0</p>
+            <p class="text-[10px] text-sky-700 font-medium mt-1 truncate">कद्दा व कटौती के बाद</p>
+          </div>
+
+          <div class="bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-[11px] font-semibold text-slate-500">कंपनी खर्चे (Expenses)</p>
+            <p id="kpiExpenses" class="num-clean text-lg sm:text-xl font-bold text-rose-600 mt-1">₹0</p>
+            <p class="text-[10px] text-slate-500 mt-1 truncate">मज़दूरी, बिजली, भाड़ा आदि</p>
+          </div>
+
+          <div class="bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-[11px] font-semibold text-slate-500">कुल वाउचर (Vouchers)</p>
+            <p id="kpiVouchers" class="num-clean text-lg sm:text-xl font-bold text-amber-700 mt-1">₹0</p>
+            <p id="kpiVouchersSub" class="text-[10px] text-slate-500 mt-1 truncate">जमा व भुगतान वाउचर</p>
+          </div>
+        </div>
+
+        <!-- Full-Width Net Profit Card with Period Switches & Growth Bar -->
+        <div id="cardNetProfit" class="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-300 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <p class="text-xs sm:text-sm font-bold text-[#132A46]">असली शुद्ध कमाई (Net Profit)</p>
+              <p id="kpiProfitSub" class="text-[11px] text-slate-500 mt-0.5">बिक्री − खरीद − कंपनी खर्च</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="profitPeriodButtons">
+              <button type="button" onclick="setProfitPeriod('today')" id="pbtn-today" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">आज</button>
+              <button type="button" onclick="setProfitPeriod('week')" id="pbtn-week" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">हफ़्ता</button>
+              <button type="button" onclick="setProfitPeriod('month')" id="pbtn-month" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">महीना</button>
+              <button type="button" onclick="setProfitPeriod('year')" id="pbtn-year" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">साल</button>
+              <button type="button" onclick="setProfitPeriod('all')" id="pbtn-all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#132A46] text-white">पूरी आय</button>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <p id="kpiProfit" class="num-clean text-2xl sm:text-3xl font-bold text-[#1EA668]">₹0</p>
+            <span id="profitGrowthRatioText" class="num-clean text-xs font-semibold text-slate-600">बचत अनुपात: 0%</span>
+          </div>
+
+          <!-- Growth Progress Bar -->
+          <div class="mt-2.5 w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+            <div id="profitGrowthBar" class="h-full bg-gradient-to-r from-[#1EA668] to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Dual Godown / Warehouse Cards: Unboxed raw stock.png & ready stock.png + Horizontal Level Bar Below Info -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Godown 1: Open / Loose Raw Seed Godown -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-bold text-[#132A46]">कच्चा बीज गोदाम (खुला बीज स्टॉक)</h3>
+                  <span id="rawTankAlertBadge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">कम स्टॉक</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">गोदाम में खुला कच्चा बीज • खरीद से जुड़ता है (+) • प्रोसेसिंग से घटता है (−)</p>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="text-slate-400">क्षमता (Kg):</span>
+                <input type="number" id="rawTankCapacityKg" value="50000" min="100" onchange="updateTankCapacities()" class="num-clean w-24 border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold text-[#132A46]">
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 pt-1">
+              <!-- Unboxed, unclipped warehouse illustration placed directly inside the card -->
+              <img src="raw stock.png" alt="कच्चा बीज गोदाम" class="w-36 sm:w-44 h-auto max-h-40 object-contain shrink-0 select-none pointer-events-none">
+
+              <div class="flex-1 min-w-0 w-full space-y-2.5">
+                <div>
+                  <span class="text-[11px] text-slate-500 block">गोदाम में खुला कच्चा बीज</span>
+                  <p id="rawStockWeightDisplay" class="num-clean text-lg sm:text-xl font-bold text-[#132A46]">0 Kg <span class="text-xs font-semibold text-slate-500">(0.00 क्विंटल)</span></p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs bg-amber-50/60 p-2.5 rounded-xl border border-amber-200/80">
+                  <div>
+                    <span class="text-[10px] text-slate-500 block">खुली बोरियाँ (50kg)</span>
+                    <b id="rawStockBagsDisplay" class="num-clean text-[#132A46]">0 बोरी</b>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-500 block">गोदाम में खाली जगह</span>
+                    <b id="rawStockFreeDisplay" class="num-clean text-slate-700">50,000 Kg</b>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Horizontal Stock Level Bar Placed Below the Bags/Free Row Inside the Card -->
+            <div class="pt-1 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                <span>गोदाम स्टॉक स्तर (कच्चा बीज)</span>
+                <span id="rawTankPctText" class="num-clean text-amber-800 font-bold">0%</span>
+              </div>
+              <div class="w-full h-3 bg-amber-100/80 rounded-full overflow-hidden border border-amber-200">
+                <div id="rawTankFillBar" class="h-full bg-gradient-to-r from-amber-400 to-amber-600 transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Godown 2: Branded Seed Packet / Bag Godown -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-bold text-[#132A46]">तैयार ब्रांडेड बीज गोदाम (पैकेट व बैग)</h3>
+                  <span id="procTankAlertBadge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">कम स्टॉक</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">पैकेट/बैग में बंद ब्रांडेड बीज • प्रोसेसिंग से जुड़ता है (+) • बिक्री से घटता है (−)</p>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="text-slate-400">क्षमता (Kg):</span>
+                <input type="number" id="procTankCapacityKg" value="40000" min="100" onchange="updateTankCapacities()" class="num-clean w-24 border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold text-[#132A46]">
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 pt-1">
+              <!-- Unboxed, unclipped ready stock illustration placed directly inside the card -->
+              <img src="ready stock.png" alt="तैयार ब्रांडेड बीज गोदाम" class="w-36 sm:w-44 h-auto max-h-40 object-contain shrink-0 select-none pointer-events-none">
+
+              <div class="flex-1 min-w-0 w-full space-y-2.5">
+                <div>
+                  <span class="text-[11px] text-slate-500 block">गोदाम में पैक्ड ब्रांडेड बीज</span>
+                  <p id="procStockWeightDisplay" class="num-clean text-lg sm:text-xl font-bold text-[#1EA668]">0 Kg <span class="text-xs font-semibold text-slate-500">(0.00 क्विंटल)</span></p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs bg-emerald-50/60 p-2.5 rounded-xl border border-emerald-200/80">
+                  <div>
+                    <span class="text-[10px] text-slate-500 block">तैयार पैकेट / बैग (50kg समतुल्य)</span>
+                    <b id="procStockBagsDisplay" class="num-clean text-[#132A46]">0 बैग</b>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-500 block">बिक्री योग्य गोदाम स्टॉक</span>
+                    <b id="procStockFreeDisplay" class="num-clean text-[#1EA668]">0.00 Qtl</b>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Horizontal Stock Level Bar Placed Below the Bags/Free Row Inside the Card -->
+            <div class="pt-1 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                <span>गोदाम स्टॉक स्तर (तैयार बीज)</span>
+                <span id="procTankPctText" class="num-clean text-emerald-700 font-bold">0%</span>
+              </div>
+              <div class="w-full h-3 bg-emerald-100/80 rounded-full overflow-hidden border border-emerald-200">
+                <div id="procTankFillBar" class="h-full bg-gradient-to-r from-[#1EA668] to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Vouchers + Recent Transactions -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+            <div class="p-3.5 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+              <h3 class="font-semibold text-sm text-[#132A46]">हाल के वाउचर (₹100 व अन्य एंट्रियां)</h3>
+              <button onclick="switchTab('vouchers')" class="text-[11px] font-semibold text-amber-700 hover:underline">+ नया वाउचर</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-500 text-[11px] font-medium border-b border-slate-100">
+                  <tr>
+                    <th class="px-4 py-2.5">वाउचर नं.</th>
+                    <th class="px-4 py-2.5">पार्टी</th>
+                    <th class="px-4 py-2.5">प्रकार</th>
+                    <th class="px-4 py-2.5 text-right">राशि</th>
+                    <th class="px-4 py-2.5 text-center">एक्शन</th>
+                  </tr>
+                </thead>
+                <tbody id="recentVouchersBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+            <div class="p-3.5 sm:p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+              <h3 class="font-semibold text-sm text-[#132A46]">हाल के बिल व वाउचर</h3>
+              <button onclick="openRecordsDrawer('TX')" class="text-[11px] font-semibold text-[#1EA668] hover:underline">सभी बिल / Edit ›</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-500 text-[11px] font-medium border-b border-slate-100">
+                  <tr>
+                    <th class="px-4 py-2.5">बिल नं.</th>
+                    <th class="px-4 py-2.5">पार्टी</th>
+                    <th class="px-4 py-2.5">चैनल / प्रकार</th>
+                    <th class="px-4 py-2.5 text-right">राशि</th>
+                    <th class="px-4 py-2.5 text-center">एक्शन</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTxBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modern Sales vs Purchase Graph + Expense Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-semibold text-[#132A46]">बिक्री बनाम खरीद रुझान (Sales vs Purchase Chart)</h3>
+                <p class="text-[11px] text-slate-400">बिक्री (बीज + मंडी सप्लाई) व खरीद तुलना</p>
+              </div>
+              <span class="text-[11px] font-medium text-[#1EA668] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">Live Chart</span>
+            </div>
+            <div class="h-64 w-full relative">
+              <canvas id="salesPurchaseChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-[#132A46]">कंपनी खर्चे किस मद पर हुए</h3>
+                <button onclick="switchTab('expenses')" class="text-[11px] font-semibold text-[#1EA668] hover:underline">+ खर्च</button>
+              </div>
+              <div id="dashboardExpenseBreakdown" class="space-y-2.5 text-xs">
+                <p class="text-slate-400 text-center py-8">अभी कोई खर्च दर्ज नहीं है</p>
+              </div>
+            </div>
+            <div class="pt-3 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">कुल कंपनी खर्च:</span>
+              <span id="dashTotalExpSummary" class="num-clean font-semibold text-rose-600">₹0</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+
+    <!-- Permanently Fixed Footer (Slim ~50% Compact on Mobile, Full Branding on Desktop) -->
+    <footer id="mainFooter" class="fixed bottom-0 left-0 lg:left-64 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 py-1.5 sm:py-3 px-2.5 sm:px-6 shadow-[0_-2px_10px_rgba(15,23,42,0.04)] no-print">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-0.5 sm:gap-2.5 text-[8px] sm:text-xs text-slate-500 text-center sm:text-left leading-tight">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5">
+          <img src="cool art logo.png" alt="Cool Art®" class="hidden sm:inline-block h-5 w-auto object-contain">
+          <span>© 2026 <b class="text-[#132A46] font-semibold">Cool Art®</b>. All Rights Reserved.</span>
+          <span class="hidden sm:inline text-slate-300">|</span>
+          <a href="tel:+919458614610" class="hidden sm:inline-flex num-clean items-center gap-1.5 font-semibold text-[#132A46] hover:text-[#1EA668] transition">
+            <svg class="w-3.5 h-3.5 text-[#1EA668] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            <span>Helpline: +91 9458614610</span>
+          </a>
+        </div>
+        <div class="flex items-center justify-center sm:justify-end gap-1 sm:gap-2">
+          <span>Powered by</span>
+          <img src="logo.png" alt="MunimJi by Cool Art®" class="h-3.5 sm:h-6 w-auto object-contain">
+          <span>• Developed by <span class="font-normal">Team</span> <b class="text-[#132A46] font-bold">CoolArt®</b></span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<!-- SLIDE-OUT DRAWER FOR LONG LISTS -->
+<div id="recordsDrawerBackdrop" onclick="closeRecordsDrawer()" class="hidden fixed inset-0 bg-slate-950/45 backdrop-blur-[1px] z-50 no-print"></div>
+<aside id="recordsDrawer" class="fixed top-0 right-0 h-full w-full max-w-2xl bg-white shadow-2xl border-l border-slate-200 z-50 transform translate-x-full transition-transform duration-200 ease-out flex flex-col no-print">
+  <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+    <div>
+      <h3 id="recordsDrawerTitle" class="text-sm sm:text-base font-semibold text-[#132A46]">संपूर्ण रिकॉर्ड सूची</h3>
+      <p class="text-[11px] text-slate-500">किसी भी एंट्री को यहाँ से Edit या Delete करें</p>
+    </div>
+    <button onclick="closeRecordsDrawer()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold flex items-center justify-center">✕</button>
+  </div>
+
+  <div class="p-3.5 border-b border-slate-100 flex flex-wrap items-center gap-2 bg-white">
+    <input type="text" id="drawerSearchInput" oninput="renderRecordsDrawerBody()" placeholder="🔍 नाम, बिल नं., लॉट या मद से खोजें..." class="flex-1 min-w-[180px] border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm">
+    <select id="drawerFilterType" onchange="renderRecordsDrawerBody()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium bg-white">
+      <option value="ALL">सभी रिकॉर्ड</option>
+      <option value="SALE">बिक्री / मंडी बिल</option>
+      <option value="PURCHASE">खरीद बिल</option>
+      <option value="VOUCHER">वाउचर</option>
+      <option value="EXPENSE">कंपनी खर्चे</option>
+      <option value="PARTY">पार्टियां</option>
+    </select>
+  </div>
+
+  <div id="recordsDrawerBody" class="p-4 overflow-y-auto flex-1 space-y-2.5 text-xs"></div>
+</aside>
+
+<!-- RECEIPT / INVOICE PRINT & WHATSAPP MODAL -->
+<div id="receiptModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-2.5 sm:p-4">
+  <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+    <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 no-print">
+      <span class="font-semibold text-xs sm:text-sm text-[#132A46] truncate">डिजिटल बिल व रसीद</span>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="downloadInvoicePDF()" class="bg-[#132A46] hover:bg-slate-800 text-white text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">PDF डाउनलोड</button>
+        <button type="button" id="btnSharePdfWa" onclick="shareInvoicePacket()" class="bg-[#1EA668] hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">PDF भेजें</button>
+        <a id="btnWhatsappShare" href="#" target="_blank" class="hidden">WA</a>
+        <button onclick="closeReceiptModal()" class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold flex items-center justify-center">✕</button>
+      </div>
+    </div>
+    <div id="printArea" class="p-3.5 sm:p-6 overflow-y-auto text-slate-900"></div>
+  </div>
+</div>
+
+<!-- UPI & BANK SETUP MODAL -->
+<div id="upiSettingsModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 no-print">
+  <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="px-4 py-3 bg-[#132A46] text-white flex items-center justify-between">
+      <h3 class="text-sm font-bold">UPI / QR कोड सेटअप (Invoice Payment)</h3>
+      <button onclick="closeUpiSettingsModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-white text-xs">✕</button>
+    </div>
+    <form onsubmit="saveUpiSettings(event)" class="p-4 space-y-3 text-xs">
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">मर्चेंट / फर्म का नाम</label>
+        <input type="text" id="cfgUpiPayeeName" placeholder="M/S VAIDIC SEEDS" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">UPI ID (उदा. aiclgroup@okaxis या 9458614610@upi)</label>
+        <input type="text" id="cfgUpiId" placeholder="aiclgroup@upi" class="num-clean w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">बैंक खाता / IFSC नोट (वैकल्पिक)</label>
+        <input type="text" id="cfgBankInfo" placeholder="उदा. HDFC A/c XXXX1234 • IFSC HDFC000XXXX" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeUpiSettingsModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 font-semibold text-slate-600">रद्द करें</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#1EA668] text-white font-semibold">सेव करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- SIGNATURE UPLOAD & PERMANENT GITHUB/SHEET SETTINGS MODAL -->
+<div id="signatureSettingsModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 no-print">
+  <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="px-4 py-3 bg-[#132A46] text-white flex items-center justify-between">
+      <h3 class="text-sm font-bold">हस्ताक्षर अपलोड व सेटअप (Signature Setup)</h3>
+      <button type="button" onclick="closeSignatureSettingsModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-white text-xs">✕</button>
+    </div>
+    <form onsubmit="saveSignatureSettings(event)" class="p-4 space-y-3 text-xs">
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">हस्ताक्षर की इमेज चुनें (PNG / JPG)</label>
+        <input type="file" id="cfgSignatureFile" accept="image/*" onchange="handleSignatureFileSelect(event)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
+        <p class="text-[10.5px] text-slate-500 mt-1">आप चाहें तो GitHub/होस्टिंग पर <b>signature.png</b> फ़ाइल भी रख सकते हैं — सिस्टम दोनों को सपोर्ट करता है।</p>
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">या सिग्नेचर फ़ाइल पथ / URL (वैकल्पिक)</label>
+        <input type="text" id="cfgSignatureUrl" placeholder="उदा. signature.png" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+      </div>
+      <div id="cfgSignaturePreviewBox" class="p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center min-h-[76px]">
+        <img id="cfgSignaturePreviewImg" src="" alt="Signature Preview" class="hidden max-h-16 object-contain">
+        <span id="cfgSignatureEmptyText" class="text-[11px] text-slate-400">अभी कोई सिग्नेचर प्रीव्यू नहीं है</span>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="clearSavedSignature()" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 font-semibold">हस्ताक्षर हटाएं</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeSignatureSettingsModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 font-semibold text-slate-600">रद्द करें</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#1EA668] text-white font-semibold">सेव करें</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- LEGAL, LICENSE & FAQ MODAL -->
+<div id="legalModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 no-print">
+  <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
+    <div class="px-4 sm:px-5 py-3.5 bg-[#0F172A] text-white flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <img src="logo.png" alt="MunimJi by Cool Art®" class="h-7 w-auto bg-white rounded-lg px-1.5 py-0.5 object-contain">
+        <div>
+          <h3 id="legalModalTitle" class="text-sm sm:text-base font-semibold">MunimJi by Cool Art® — सहायता एवं नियम</h3>
+          <p class="text-[10px] text-slate-400">Vaidik Seeds Agri-Seed ERP Portal</p>
+        </div>
+      </div>
+      <button onclick="closeLegalModal()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold flex items-center justify-center">✕</button>
+    </div>
+
+    <!-- Switchable Tabs -->
+    <div class="px-4 pt-3 pb-2 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2 text-xs">
+      <button id="legalTab-faq" onclick="openLegalModal('faq')" class="px-3 py-1.5 rounded-full font-semibold bg-[#132A46] text-white transition">FAQ (सहायता)</button>
+      <button id="legalTab-terms" onclick="openLegalModal('terms')" class="px-3 py-1.5 rounded-full font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Terms & Conditions</button>
+      <button id="legalTab-license" onclick="openLegalModal('license')" class="px-3 py-1.5 rounded-full font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Software License & User Agreement</button>
+    </div>
+
+    <div id="legalModalBody" class="p-4 sm:p-6 overflow-y-auto text-xs sm:text-[13px] text-slate-700 space-y-4 leading-relaxed"></div>
+
+    <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+      <span>© 2026 <b class="text-[#132A46]">Cool Art®</b> • Helpline: +91 9458614610</span>
+      <button onclick="closeLegalModal()" class="px-4 py-1.5 rounded-lg bg-[#132A46] hover:bg-slate-800 text-white font-semibold text-xs">बंद करें</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="app.js"></script>
+</body>
+</html>
