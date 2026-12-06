@@ -15166,3 +15166,120 @@ setInterval(renderPlanTrackerCard, 60000);
   window.addEventListener("DOMContentLoaded", syncLockOnLoad);
   window.addEventListener("pageshow", syncLockOnLoad);
 })();
+
+
+// --- Minimal Purchase Item Select + Custom Type + Edit Sync ---
+(function() {
+  function listPurchaseItems() {
+    const arr = (typeof state !== "undefined" && Array.isArray(state.rawItems) && state.rawItems.length)
+      ? state.rawItems
+      : ((typeof state !== "undefined" && Array.isArray(state.saleItems)) ? state.saleItems : []);
+    return arr.map((it, i) => {
+      const n = String(it.name || it.cropName || "").trim();
+      const v = String(it.variety || it.varietyName || "").trim();
+      const c = String(it.className || it.category || "").trim();
+      const text = [n, v, c && c !== "-" ? `वर्ग: ${c}` : ""].filter(Boolean).join(" — ") || `Item ${i + 1}`;
+      return { value: text };
+    });
+  }
+
+  function ensureDatalist() {
+    let dl = document.getElementById("purchaseItemOptionsList");
+    if (!dl) {
+      dl = document.createElement("datalist");
+      dl.id = "purchaseItemOptionsList";
+      document.body.appendChild(dl);
+    }
+    dl.innerHTML = listPurchaseItems().map(x => `<option value="${x.value.replace(/"/g, "&quot;")}"></option>`).join("");
+  }
+
+  function bindSelectAndCustomInput(sel) {
+    if (!sel || sel.dataset.purCustomReady === "1") return;
+    sel.dataset.purCustomReady = "1";
+
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.setAttribute("list", "purchaseItemOptionsList");
+    inp.placeholder = "या खुद लिखकर आइटम डालें...";
+    inp.className = "mt-1 w-full border border-slate-300 rounded px-2 py-1 text-xs sm:text-sm bg-white text-[#132A46]";
+
+    sel.addEventListener("change", () => {
+      inp.value = sel.value || "";
+      if (typeof calcPurchaseTotal === "function") calcPurchaseTotal();
+    });
+
+    inp.addEventListener("input", () => {
+      const val = inp.value.trim();
+      const opt = Array.from(sel.options).find(o => o.value.toLowerCase() === val.toLowerCase());
+      sel.value = opt ? opt.value : "";
+      if (typeof calcPurchaseTotal === "function") calcPurchaseTotal();
+    });
+
+    sel.parentNode.insertBefore(inp, sel.nextSibling);
+    sel._purCustomInp = inp;
+  }
+
+  function refreshPurchaseItemControls() {
+    ensureDatalist();
+    const items = listPurchaseItems();
+    const container = document.getElementById("purMultiLinesContainer");
+    const selects = container ? Array.from(container.querySelectorAll("select")) : [];
+    selects.forEach(sel => {
+      bindSelectAndCustomInput(sel);
+      const prev = sel._purCustomInp ? sel._purCustomInp.value : sel.value;
+      sel.innerHTML = `<option value="">-- आइटम चुनें --</option>` +
+        items.map(x => `<option value="${x.value.replace(/"/g, "&quot;")}">${x.value}</option>`).join("");
+      if (prev) {
+        const hit = Array.from(sel.options).find(o => o.value === prev);
+        if (hit) sel.value = hit.value;
+        if (sel._purCustomInp) sel._purCustomInp.value = prev;
+      }
+    });
+  }
+
+  const _savePur = typeof window.savePurchaseBill === "function" ? window.savePurchaseBill : null;
+  if (_savePur) {
+    window.savePurchaseBill = function(e) {
+      const container = document.getElementById("purMultiLinesContainer");
+      const firstSel = container ? container.querySelector("select") : null;
+      const customVal = firstSel && firstSel._purCustomInp ? firstSel._purCustomInp.value.trim() : (firstSel ? firstSel.value.trim() : "");
+      const out = _savePur.apply(this, arguments);
+      if (customVal && typeof state !== "undefined" && Array.isArray(state.transactions) && state.transactions.length) {
+        const latest = state.transactions[0];
+        if (latest && latest.type === "PURCHASE") {
+          latest.itemName = customVal;
+          if (Array.isArray(latest.lines) && latest.lines.length) latest.lines[0].itemName = customVal;
+          if (typeof saveState === "function") saveState();
+        }
+      }
+      return out;
+    };
+  }
+
+  const _editTx = typeof window.editTransaction === "function" ? window.editTransaction : null;
+  if (_editTx) {
+    window.editTransaction = function(txId) {
+      const tx = (typeof state !== "undefined" && Array.isArray(state.transactions)) ? state.transactions.find(x => x.id === txId) : null;
+      const out = _editTx.apply(this, arguments);
+      setTimeout(() => {
+        refreshPurchaseItemControls();
+        if (tx && tx.type === "PURCHASE") {
+          const val = (tx.lines && tx.lines[0] && tx.lines[0].itemName) || tx.itemName || "";
+          const container = document.getElementById("purMultiLinesContainer");
+          const firstSel = container ? container.querySelector("select") : null;
+          if (firstSel) {
+            const hit = Array.from(firstSel.options).find(o => o.value === val);
+            firstSel.value = hit ? hit.value : "";
+            if (firstSel._purCustomInp) firstSel._purCustomInp.value = val;
+          }
+        }
+      }, 60);
+      return out;
+    };
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    refreshPurchaseItemControls();
+    setInterval(refreshPurchaseItemControls, 2500);
+  });
+})();
