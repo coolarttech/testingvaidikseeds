@@ -1,37 +1,4 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MunimJi ERP">
-<meta name="theme-color" content="#0F172A">
-<title>MunimJi by Cool Art® — Vaidik Seeds Agri-Seed ERP</title>
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<style>
-  html, body {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
-    background-color: #f6f9f7;
-    color: #132A46;
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .num-clean {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', sans-serif;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.015em;
   }
@@ -1001,55 +968,63 @@
           </div>
         </div>
 
-        <!-- Accounts Receivable (बिक्री उधार) & Accounts Payable (खरीद बकाया) Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div id="cardSalesReceivable" class="bg-white p-4 rounded-2xl border border-amber-300 shadow-xs flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-bold text-[#132A46]">बिक्री उधार / लेनदारी (Accounts Receivable)</p>
-              <p id="kpiSalesReceivableSub" class="text-[11px] text-slate-500 mt-0.5 truncate">बिक्री बिल व पार्टियों से लेना बाकी राशि</p>
+        <!-- 3-Column Row: 1. बिक्री उधार, 2. खरीद बकाया भुगतान, 3. असली शुद्ध कमाई -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 items-stretch">
+          <!-- 1. बिक्री उधार / लेनदारी -->
+          <div id="cardSalesReceivable" class="bg-white p-4 rounded-2xl border border-amber-300 shadow-xs flex flex-col justify-between space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold text-[#132A46] truncate">बिक्री उधार / लेनदारी</p>
+                <p id="kpiSalesReceivableSub" class="text-[11px] text-slate-500 mt-0.5 truncate">लेना बाकी राशि • <span id="kpiSalesReceivableCount" class="num-clean font-semibold text-slate-600">0 खाते</span></p>
+              </div>
+              <p id="kpiSalesReceivable" class="num-clean text-lg sm:text-xl font-extrabold text-amber-700 shrink-0">₹0</p>
             </div>
-            <div class="text-right shrink-0">
-              <p id="kpiSalesReceivable" class="num-clean text-lg sm:text-xl font-extrabold text-amber-700">₹0</p>
-              <span id="kpiSalesReceivableCount" class="num-clean text-[10px] font-semibold text-slate-500">0 खाते</span>
-            </div>
-          </div>
-
-          <div id="cardPurchasePayable" class="bg-white p-4 rounded-2xl border border-rose-300 shadow-xs flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-bold text-[#132A46]">खरीद बकाया भुगतान (Accounts Payable)</p>
-              <p id="kpiPurchasePayableSub" class="text-[11px] text-slate-500 mt-0.5 truncate">किसान / सप्लायर को देना बाकी / विलंबित भुगतान</p>
-            </div>
-            <div class="text-right shrink-0">
-              <p id="kpiPurchasePayable" class="num-clean text-lg sm:text-xl font-extrabold text-rose-600">₹0</p>
-              <span id="kpiPurchasePayableCount" class="num-clean text-[10px] font-semibold text-slate-500">0 खाते</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Full-Width Net Profit Card with Period Switches & Growth Bar -->
-        <div id="cardNetProfit" class="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-300 shadow-xs">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div>
-              <p class="text-xs sm:text-sm font-bold text-[#132A46]">असली शुद्ध कमाई (Net Profit)</p>
-              <p id="kpiProfitSub" class="text-[11px] text-slate-500 mt-0.5">बिक्री − खरीद − कंपनी खर्च</p>
-            </div>
-            <div class="flex flex-wrap gap-1.5" id="profitPeriodButtons">
-              <button type="button" onclick="setProfitPeriod('today')" id="pbtn-today" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">आज</button>
-              <button type="button" onclick="setProfitPeriod('week')" id="pbtn-week" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">हफ़्ता</button>
-              <button type="button" onclick="setProfitPeriod('month')" id="pbtn-month" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">महीना</button>
-              <button type="button" onclick="setProfitPeriod('year')" id="pbtn-year" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">साल</button>
-              <button type="button" onclick="setProfitPeriod('all')" id="pbtn-all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#132A46] text-white">पूरी आय</button>
+            <div class="bg-emerald-50/80 border border-emerald-200/90 rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-emerald-900">बिक्री / जमा से आया:</span>
+              <span id="kpiSalesReceivedHighlight" class="num-clean font-extrabold text-[#1EA668]">₹0</span>
             </div>
           </div>
 
-          <div class="mt-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <p id="kpiProfit" class="num-clean text-2xl sm:text-3xl font-bold text-[#1EA668]">₹0</p>
-            <span id="profitGrowthRatioText" class="num-clean text-xs font-semibold text-slate-600">बचत अनुपात: 0%</span>
+          <!-- 2. खरीद बकाया भुगतान -->
+          <div id="cardPurchasePayable" class="bg-white p-4 rounded-2xl border border-rose-300 shadow-xs flex flex-col justify-between space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold text-[#132A46] truncate">खरीद बकाया भुगतान</p>
+                <p id="kpiPurchasePayableSub" class="text-[11px] text-slate-500 mt-0.5 truncate">देना बाकी राशि • <span id="kpiPurchasePayableCount" class="num-clean font-semibold text-slate-600">0 खाते</span></p>
+              </div>
+              <p id="kpiPurchasePayable" class="num-clean text-lg sm:text-xl font-extrabold text-rose-600 shrink-0">₹0</p>
+            </div>
+            <div class="bg-sky-50/80 border border-sky-200/90 rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-sky-900">अब तक भुगतान दे चुके:</span>
+              <span id="kpiPurchasePaidHighlight" class="num-clean font-extrabold text-sky-800">₹0</span>
+            </div>
           </div>
 
-          <!-- Growth Progress Bar -->
-          <div class="mt-2.5 w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
-            <div id="profitGrowthBar" class="h-full bg-gradient-to-r from-[#1EA668] to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+          <!-- 3. असली शुद्ध कमाई -->
+          <div id="cardNetProfit" class="bg-white p-4 rounded-2xl border border-emerald-300 shadow-xs flex flex-col justify-between space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold text-[#132A46] truncate">असली शुद्ध कमाई (Net Profit)</p>
+                <p id="kpiProfitSub" class="text-[10.5px] text-slate-500 mt-0.5 truncate">बिक्री − खरीद − कंपनी खर्च</p>
+              </div>
+              <p id="kpiProfit" class="num-clean text-lg sm:text-xl font-extrabold text-[#1EA668] shrink-0">₹0</p>
+            </div>
+            <div class="flex flex-wrap gap-1" id="profitPeriodButtons">
+              <button type="button" onclick="setProfitPeriod('today')" id="pbtn-today" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">आज</button>
+              <button type="button" onclick="setProfitPeriod('week')" id="pbtn-week" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">हफ़्ता</button>
+              <button type="button" onclick="setProfitPeriod('month')" id="pbtn-month" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">महीना</button>
+              <button type="button" onclick="setProfitPeriod('year')" id="pbtn-year" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">साल</button>
+              <button type="button" onclick="setProfitPeriod('all')" id="pbtn-all" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#132A46] text-white">पूरी आय</button>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-semibold text-slate-600">
+                <span>बचत अनुपात</span>
+                <span id="profitGrowthRatioText" class="num-clean">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+                <div id="profitGrowthBar" class="h-full bg-gradient-to-r from-[#1EA668] to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -17921,6 +17896,26 @@ setInterval(renderPlanTrackerCard, 60000);
     const recCntEl = document.getElementById('kpiSalesReceivableCount');
     const payEl = document.getElementById('kpiPurchasePayable');
     const payCntEl = document.getElementById('kpiPurchasePayableCount');
+
+    const txs = Array.isArray(state.transactions) ? state.transactions : [];
+    const salesReceived = txs
+      .filter(t => t.type === 'SALE')
+      .reduce((s, x) => s + Number(x.paid || 0), 0) +
+      txs
+      .filter(t => t.type === 'RECEIPT')
+      .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+    const purchasePaid = txs
+      .filter(t => t.type === 'PURCHASE')
+      .reduce((s, x) => s + Number(x.paid || 0), 0) +
+      txs
+      .filter(t => t.type === 'PAYMENT')
+      .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+    const recHiEl = document.getElementById('kpiSalesReceivedHighlight');
+    const payHiEl = document.getElementById('kpiPurchasePaidHighlight');
+    if (recHiEl) recHiEl.textContent = '₹' + Math.round(salesReceived).toLocaleString('en-IN');
+    if (payHiEl) payHiEl.textContent = '₹' + Math.round(purchasePaid).toLocaleString('en-IN');
 
     if (recEl) recEl.textContent = '₹' + Math.round(recTotal).toLocaleString('en-IN');
     if (recCntEl) recCntEl.textContent = `${recCount} खाते`;
