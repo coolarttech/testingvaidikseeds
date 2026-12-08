@@ -1464,13 +1464,6 @@
             <span class="text-[11px] text-slate-500">किसी भी बिल पर क्लिक करके पर्ची देखें</span>
           </div>
 
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="relative flex-1 max-w-md">
-              <input type="text" id="purListSearchInput" oninput="renderPurchaseHistoryTable()" placeholder="🔍 बिल नंबर, पर्ची नंबर या पार्टी नाम से खोजें..." class="w-full border border-slate-300 focus:border-sky-600 rounded-xl px-3.5 py-2 text-xs sm:text-sm bg-white outline-none">
-            </div>
-            <span class="text-[11px] text-slate-500">किसी भी बिल पर क्लिक करके इनवॉइस देखें</span>
-          </div>
-
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
             <span id="salePeriodSummaryText" class="num-clean font-semibold text-[#132A46]">कुल बिक्री: ₹0 • कुल वजन: 0 Kg</span>
             <span id="salePeriodCountBadge" class="num-clean text-slate-600 font-medium">0 बिल</span>
@@ -1677,6 +1670,13 @@
               <button type="button" onclick="setPurchasePeriodFilter('all')" id="pfbtn-all" class="px-2.5 py-1 rounded-lg font-semibold bg-[#132A46] text-white">सभी (All)</button>
               <button type="button" onclick="printPurchasePeriodReport()" class="bg-[#132A46] hover:bg-slate-800 text-white font-bold px-3 py-1 rounded-lg">📊 खरीद रिपोर्ट प्रिंट करें</button>
             </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="relative flex-1 max-w-md">
+              <input type="text" id="purListSearchInput" oninput="renderPurchaseHistoryTable()" placeholder="🔍 बिल नंबर, पर्ची नंबर या पार्टी नाम से खोजें..." class="w-full border border-slate-300 focus:border-sky-600 rounded-xl px-3.5 py-2 text-xs sm:text-sm bg-white outline-none">
+            </div>
+            <span class="text-[11px] text-slate-500">किसी भी बिल पर क्लिक करके इनवॉइस देखें</span>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
@@ -18047,8 +18047,8 @@ setInterval(renderPlanTrackerCard, 60000);
         const matched = periodFiltered.filter(t => {
           const p = (state.parties || []).find(x => x.id === t.partyId);
           const pName = p ? (p.name || '') : '';
-          const slip = t.vehicleOrSlip || t.kantaSlip || '';
-          const hay = `${t.id || ''} ${slip} ${pName} ${t.itemName || ''} ${t.note || ''} ${t.lotNo || ''}`.toLowerCase();
+          const slip = `${t.vehicleOrSlip || ''} ${t.kantaSlip || ''} ${t.customNo || ''} ${t.slipNo || ''} ${t.parchiNo || ''}`;
+          const hay = `${t.id || ''} ${t.billNo || ''} ${t.invoiceNo || ''} ${slip} ${pName} ${t.itemName || ''} ${t.note || ''} ${t.lotNo || ''}`.toLowerCase();
           return hay.includes(q);
         });
         if (!matched.length) {
@@ -18103,8 +18103,8 @@ setInterval(renderPlanTrackerCard, 60000);
         const matched = periodFiltered.filter(t => {
           const p = (state.parties || []).find(x => x.id === t.partyId);
           const pName = p ? (p.name || '') : '';
-          const slip = t.kantaSlip || t.vehicleOrSlip || '';
-          const hay = `${t.id || ''} ${slip} ${pName} ${t.itemName || ''} ${t.note || ''} ${t.lotNo || ''}`.toLowerCase();
+          const slip = `${t.kantaSlip || ''} ${t.vehicleOrSlip || ''} ${t.customNo || ''} ${t.slipNo || ''} ${t.parchiNo || ''}`;
+          const hay = `${t.id || ''} ${t.billNo || ''} ${t.invoiceNo || ''} ${slip} ${pName} ${t.itemName || ''} ${t.note || ''} ${t.lotNo || ''}`.toLowerCase();
           return hay.includes(q);
         });
         if (!matched.length) {
